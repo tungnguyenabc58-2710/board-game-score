@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điểm Board Game</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --text: #1a1a19;
+      --text-secondary: #6b6b68;
+      --text-tertiary: #9e9d99;
+      --border: rgba(0,0,0,0.12);
+      --border-hover: rgba(0,0,0,0.25);
+      --success: #3B6D11;
+      --success-bg: #EAF3DE;
+      --danger: #A32D2D;
+      --danger-bg: #FCEBEB;
+      --warning: #854F0B;
+      --warning-bg: #FAEEDA;
+      --info: #185FA5;
+      --info-bg: #E6F1FB;
+      --gold-bg: #FAEEDA;
+      --gold-border: #BA7517;
+      --gold-avatar-bg: #FAC775;
+      --gold-avatar-text: #633806;
+      --gold-badge-bg: #FAC775;
+      --gold-badge-text: #633806;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #333330;
+        --text: #f0efe9;
+        --text-secondary: #a8a8a3;
+        --text-tertiary: #6e6e6a;
+        --border: rgba(255,255,255,0.12);
+        --border-hover: rgba(255,255,255,0.25);
+        --success: #97C459;
+        --success-bg: #173404;
+        --danger: #F09595;
+        --danger-bg: #501313;
+        --warning: #EF9F27;
+        --warning-bg: #412402;
+        --info: #85B7EB;
+        --info-bg: #042C53;
+        --gold-bg: #2e2410;
+        --gold-border: #EF9F27;
+        --gold-avatar-bg: #412402;
+        --gold-avatar-text: #FAC775;
+        --gold-badge-bg: #412402;
+        --gold-badge-text: #FAC775;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .site-title {
+      font-size: 20px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .site-title i { color: var(--warning); font-size: 22px; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border: 0.5px solid var(--border-hover);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--bg-secondary); }
+    .btn:active { transform: scale(0.98); }
+    .btn-add { border-color: var(--success); color: var(--success); }
+    .btn-reset-all { border-color: var(--warning); color: var(--warning); }
+
+    .add-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .add-area input {
+      flex: 1;
+      height: 36px;
+      border: 0.5px solid var(--border-hover);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .add-area input:focus { box-shadow: 0 0 0 2px var(--info); }
+    .add-area input::placeholder { color: var(--text-tertiary); }
+
+    .count-note {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 1rem;
+    }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .player-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 10px;
+      position: relative;
+    }
+    .player-card.gold {
+      border-color: var(--gold-border);
+      background: var(--gold-bg);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: -10px;
+      left: 12px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--gold-badge-bg);
+      color: var(--gold-badge-text);
+      font-weight: 500;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .player-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--info-bg);
+      color: var(--info);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .player-card.gold .avatar {
+      background: var(--gold-avatar-bg);
+      color: var(--gold-avatar-text);
+    }
+
+    .name-edit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .name-edit:focus {
+      border-bottom: 1px solid var(--border-hover);
+      cursor: text;
+    }
+
+    .btn-remove {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .btn-remove:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .score-display {
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--text);
+      min-width: 50px;
+      text-align: center;
+    }
+
+    .btn-score {
+      width: 34px;
+      height: 34px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-score:hover { background: var(--bg-tertiary); }
+    .btn-score.minus:hover { border-color: var(--danger); color: var(--danger); }
+    .btn-score.plus:hover { border-color: var(--success); color: var(--success); }
+    .btn-score:active { transform: scale(0.95); }
+
+    .btn-reset-single {
+      display: block;
+      margin: 6px auto 0;
+      height: 22px;
+      padding: 0 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 11px;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+    }
+    .btn-reset-single:hover {
+      color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-tertiary);
+      font-size: 14px;
+      border: 0.5px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state i { font-size: 32px; display: block; margin-bottom: 8px; }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="site-title">
+        <i class="ti ti-trophy"></i>
+        Bảng điểm Board Game
+      </div>
+      <button class="btn btn-reset-all" onclick="resetAll()">
+        <i class="ti ti-refresh"></i> Reset tất cả
+      </button>
+    </header>
+
+    <div class="add-area">
+      <input type="text" id="newName" placeholder="Tên người chơi..." maxlength="20"
+        onkeydown="if(event.key==='Enter') addPlayer()" />
+      <button class="btn btn-add" onclick="addPlayer()">
+        <i class="ti ti-plus"></i> Thêm
+      </button>
+    </div>
+
+    <div id="countNote" class="count-note"></div>
+    <div id="players" class="players"></div>
+
+    <footer>+10 điểm mỗi lần thắng · tối đa 9 người</footer>
+  </div>
+
+  <script>
+    let players = [
+      { id: 1, name: 'Player 1', score: 0 },
+      { id: 2, name: 'Player 2', score: 0 },
+      { id: 3, name: 'Player 3', score: 0 },
+    ];
+    let nextId = 4;
+
+    function getInitials(name) {
+      return name.trim().split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    }
+
+    function render() {
+      const el = document.getElementById('players');
+      const note = document.getElementById('countNote');
+      note.textContent = players.length + '/9 người chơi';
+
+      if (players.length === 0) {
+        el.innerHTML = '<div class="empty-state"><i class="ti ti-users"></i>Chưa có người chơi nào. Thêm vào để bắt đầu!</div>';
+        return;
+      }
+
+      const maxScore = Math.max(...players.map(p => p.score));
+
+      el.innerHTML = players.map(p => {
+        const isLeader = p.score === maxScore && p.score > 0 && players.length > 1;
+        return `
+        <div class="player-card${isLeader ? ' gold' : ''}">
+          ${isLeader ? '<div class="rank-badge">🏆 Dẫn đầu</div>' : ''}
+          <div class="card-top">
+            <div class="player-name-wrap">
+              <div class="avatar">${getInitials(p.name)}</div>
+              <input class="name-edit" value="${p.name.replace(/"/g, '&quot;')}" maxlength="20"
+                onblur="rename(${p.id}, this.value)"
+                onkeydown="if(event.key==='Enter') this.blur()"
+                title="Click để đổi tên" />
+            </div>
+            <button class="btn-remove" onclick="removePlayer(${p.id})" aria-label="Xóa">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+          <div class="score-row">
+            <button class="btn-score minus" onclick="changeScore(${p.id}, -10)" aria-label="-10">
+              <i class="ti ti-minus" style="font-size:14px"></i>
+            </button>
+            <div class="score-display">${p.score}</div>
+            <button class="btn-score plus" onclick="changeScore(${p.id}, 10)" aria-label="+10">
+              <i class="ti ti-plus" style="font-size:14px"></i>
+            </button>
+          </div>
+          <button class="btn-reset-single" onclick="resetOne(${p.id})">
+            <i class="ti ti-refresh" style="font-size:11px"></i> Reset
+          </button>
+        </div>`;
+      }).join('');
+    }
+
+    function addPlayer() {
+      if (players.length >= 9) { alert('Tối đa 9 người chơi!'); return; }
+      const inp = document.getElementById('newName');
+      const name = inp.value.trim() || ('Player ' + nextId);
+      players.push({ id: nextId++, name, score: 0 });
+      inp.value = '';
+      render();
+    }
+
+    function removePlayer(id) {
+      players = players.filter(p => p.id !== id);
+      render();
+    }
+
+    function rename(id, val) {
+      const p = players.find(p => p.id === id);
+      if (p && val.trim()) p.name = val.trim();
+      render();
+    }
+
+    function changeScore(id, delta) {
+      const p = players.find(p => p.id === id);
+      if (p) p.score += delta;
+      render();
+    }
+
+    function resetOne(id) {
+      const p = players.find(p => p.id === id);
+      if (p) p.score = 0;
+      render();
+    }
+
+    function resetAll() {
+      if (confirm('Reset điểm tất cả người chơi?')) {
+        players.forEach(p => p.score = 0);
+        render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
